@@ -16,6 +16,12 @@ for (const epoch of [cutoff - 1n, cutoff]) {
 const preview = archive.previewPrune({ targetAgentIds: [agentId], retentionEpochThreshold: cutoff });
 // JSON has no bigint type. Export epochs as decimal strings for lossless round trips.
 const json = JSON.stringify(preview, (_, value) => typeof value === 'bigint' ? value.toString() : value, 2);
-const [outputPath] = process.argv.slice(2);
-if (outputPath === undefined) console.log(json);
-else writeFileSync(outputPath, json + '\n', 'utf8');
+const args = process.argv.slice(2);
+if (args.length > 1) {
+  console.error('Usage: node examples/preview-pruning.cjs [output-path]');
+  process.exitCode = 2;
+} else if (args.length === 1) {
+  writeFileSync(args[0], json + '\n', 'utf8');
+} else {
+  console.log(json);
+}
