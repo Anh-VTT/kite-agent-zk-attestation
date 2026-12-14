@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Hex } from 'viem';
+import { concatHex, keccak256, type Hex } from 'viem';
 import { AgentStateTree, verifyInclusionPath, verifyInclusionPathAtIndex } from '../src/index.js';
 
 const actions = Array.from({ length: 9 }, (_, i) => ('0x' + i.toString(16).padStart(64, '0')) as Hex);
@@ -40,6 +40,20 @@ describe('verifyInclusionPathAtIndex', () => {
     expect(verifyInclusionPathAtIndex(actions[4], [...path, ...path], root, 4, 5)).toBe(false);
     expect(verifyInclusionPathAtIndex(actions[3], path, root, 4, 5)).toBe(false);
     expect(verifyInclusionPathAtIndex(actions[4], path, actions[0], 4, 5)).toBe(false);
+  });
+
+  it('checks an external disclosure beyond 32-bit indices without building the tree', () => {
+    // The first 2^32 actions are identical, so each level has one distinct hash.
+    let left = keccak256(concatHex(['0x00', actions[0]]));
+    for (let level = 0; level < 32; level++) {
+      left = keccak256(concatHex(['0x01', left, left]));
+    }
+    const last = keccak256(concatHex(['0x00', actions[1]]));
+    const root = keccak256(concatHex(['0x01', left, last]));
+    const path = [{ hash: left, position: 'left' }] as const;
+    const index = 2 ** 32;
+    expect(verifyInclusionPathAtIndex(actions[1], path, root, index, index + 1)).toBe(true);
+    expect(verifyInclusionPathAtIndex(actions[1], path, root, 0, index + 1)).toBe(false);
   });
 
   it('rejects malformed paths and invalid indices or sizes without throwing', () => {
