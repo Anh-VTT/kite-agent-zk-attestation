@@ -4,6 +4,7 @@
   "description": "Zero-Knowledge verifiable agent state attestation protocol & x402 payment proof relayer on Kite Chain",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "files": ["dist", "src", "contracts", "docs", "assets", "examples"],
   "scripts": {
     "build": "tsc",
     "prepack": "npm run build",

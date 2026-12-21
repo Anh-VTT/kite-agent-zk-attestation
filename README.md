@@ -58,6 +58,10 @@ offline with install scripts disabled, then compiles and runs a TypeScript
 consumer. It uses the locked dependencies in npm's cache and leaves your
 existing build untouched.
 
+The package includes the compiled SDK, source, contracts, docs, assets and
+examples. Keep local reports at the repository root, outside these directories.
+The package check verifies that a root `preview.json` and `.env.local` stay local.
+
 ---
 
 ## 📜 Smart Contract Interface

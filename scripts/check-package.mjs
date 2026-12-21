@@ -18,6 +18,10 @@ try {
   for (const file of ['package.json', 'tsconfig.json', 'src', '.gitignore', '.npmignore']) {
     if (existsSync(file)) cpSync(file, join(source, file), { recursive: true });
   }
+  // The README creates preview.json beside package.json. Local reports and
+  // environment overrides must stay out of the installed SDK.
+  const localFiles = ['preview.json', '.env.local'];
+  for (const file of localFiles) writeFileSync(join(source, file), 'synthetic fixture');
   run(source, npm, 'pack', '--offline', '--silent', '--pack-destination', consumer);
   const archive = readdirSync(consumer).find(file => file.endsWith('.tgz'));
   assert.ok(archive, 'npm pack did not produce a tarball');
@@ -30,6 +34,9 @@ try {
     '--no-save', join(consumer, archive));
 
   const { name, main, types } = JSON.parse(readFileSync('package.json', 'utf8'));
+  for (const file of localFiles) {
+    assert.ok(!existsSync(join(consumer, 'node_modules', name, file)), `Local file shipped: ${file}`);
+  }
   for (const entry of [main, types]) {
     assert.ok(existsSync(join(consumer, 'node_modules', name, entry)), `Missing package entry: ${entry}`);
   }
