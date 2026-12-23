@@ -117,7 +117,13 @@ export class BatchAttestationPipeline {
         summary.anchoredDigests.push(res.attestationDigest);
         // await 期间原证明对象可能已被调用方复用，归因只能使用中继实际验证的结果。
         const key = res.agentId.toLowerCase();
-        batchSeenEpochs.set(key, res.epoch);
+        // Keep the highest sequence seen for this agent: relay metadata may report an
+        // epoch below the one the strict pre-check already recorded, and lowering the
+        // watermark would let a later lower epoch bypass strict in-batch ordering.
+        const seenEpoch = batchSeenEpochs.get(key);
+        if (seenEpoch === undefined || res.epoch > seenEpoch) {
+          batchSeenEpochs.set(key, res.epoch);
+        }
         const previous = acceptedEpochs.get(key);
         if (previous === undefined || res.epoch > previous) {
           acceptedEpochs.set(key, res.epoch);
